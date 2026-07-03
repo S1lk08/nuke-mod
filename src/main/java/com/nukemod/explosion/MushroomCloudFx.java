@@ -1,6 +1,7 @@
 package com.nukemod.explosion;
 
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.particle.TintedParticleEffect;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.math.BlockPos;
 
@@ -27,14 +28,15 @@ public class MushroomCloudFx {
         // Continued stem/cap churn particles for a while after full bloom, for a "living" cloud
         for (int i = 0; i < 8; i++) {
             int delay = 70 + i * 15;
-            NukeTickHandler.schedule(world, delay, w -> churnCap(w, origin, 60 + i * 3));
+            double capRadius = 60 + i * 3;
+            NukeTickHandler.schedule(world, delay, w -> churnCap(w, origin, capRadius));
         }
     }
 
     private static void spawnFireball(ServerWorld world, BlockPos origin) {
         double x = origin.getX() + 0.5, y = origin.getY() + 2, z = origin.getZ() + 0.5;
         world.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, x, y, z, 3, 2, 1, 2, 0);
-        world.spawnParticles(ParticleTypes.FLASH, x, y, z, 6, 3, 3, 3, 0);
+        world.spawnParticles(TintedParticleEffect.create(ParticleTypes.FLASH, 0xFFFFFF), x, y, z, 6, 3, 3, 3, 0);
         world.spawnParticles(ParticleTypes.LAVA, x, y, z, 40, 4, 2, 4, 0.2);
         world.spawnParticles(ParticleTypes.LARGE_SMOKE, x, y, z, 80, 4, 3, 4, 0.05);
     }

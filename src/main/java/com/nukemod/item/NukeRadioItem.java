@@ -4,16 +4,14 @@ import com.nukemod.entity.NukeEntity;
 import com.nukemod.registry.ModEntities;
 import com.nukemod.registry.ModSounds;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.hit.BlockHitResult;
-import net.minecraft.hit.HitResult;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemUsageContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
-import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
@@ -31,16 +29,16 @@ public class NukeRadioItem extends Item {
     }
 
     @Override
-    public TypedActionResult<ItemStack> use(World world, PlayerEntity player, Hand hand) {
+    public ActionResult use(World world, PlayerEntity player, Hand hand) {
         ItemStack stack = player.getStackInHand(hand);
 
-        if (player.getItemCooldownManager().isCoolingDown(this)) {
-            return TypedActionResult.fail(stack);
+        if (player.getItemCooldownManager().isCoolingDown(stack)) {
+            return ActionResult.FAIL;
         }
 
         BlockPos targetPos = findTargetPos(world, player);
 
-        if (!world.isClient) {
+        if (!world.isClient()) {
             ServerWorld serverWorld = (ServerWorld) world;
 
             world.playSound(null, player.getBlockPos(), ModSounds.RADIO_ACTIVATE, SoundCategory.PLAYERS, 1.0f, 1.0f);
@@ -51,11 +49,10 @@ public class NukeRadioItem extends Item {
             serverWorld.spawnEntity(nuke);
 
             // Whistle plays from the falling bomb itself (see NukeEntity), tracking the descent.
-            player.getItemCooldownManager().set(this, COOLDOWN_TICKS);
+            player.getItemCooldownManager().set(stack, COOLDOWN_TICKS);
         }
 
-        player.swingHand(hand);
-        return TypedActionResult.success(stack, world.isClient);
+        return ActionResult.SUCCESS;
     }
 
     private BlockPos findTargetPos(World world, PlayerEntity player) {

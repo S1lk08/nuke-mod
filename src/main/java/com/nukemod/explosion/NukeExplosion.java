@@ -6,10 +6,8 @@ import com.nukemod.registry.ModEffects;
 import com.nukemod.registry.ModSounds;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.block.*;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.server.network.ServerPlayerEntity;
@@ -19,7 +17,6 @@ import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
-import net.minecraft.world.explosion.Explosion;
 
 import java.util.List;
 
@@ -73,10 +70,10 @@ public class NukeExplosion {
         Box box = new Box(center).expand(SHOCKWAVE_RADIUS, SHOCKWAVE_RADIUS * 0.6, SHOCKWAVE_RADIUS);
         List<LivingEntity> entities = world.getEntitiesByClass(LivingEntity.class, box, e -> true);
 
-        DamageSource explosionDamage = world.getDamageSources().create(DamageTypes.EXPLOSION);
+        DamageSource explosionDamage = world.getDamageSources().explosion(null, null);
 
         for (LivingEntity entity : entities) {
-            double dist = entity.getPos().distanceTo(centerVec);
+            double dist = entity.getEntityPos().distanceTo(centerVec);
             if (dist > DAMAGE_FALLOFF_RADIUS) continue;
 
             if (dist <= LETHAL_DAMAGE_RADIUS) {
@@ -90,9 +87,9 @@ public class NukeExplosion {
             // Shockwave knockback, falls off with distance, always outward from ground zero.
             if (dist <= SHOCKWAVE_RADIUS && dist > 0.1) {
                 double strength = Math.max(0, 1.0 - dist / SHOCKWAVE_RADIUS) * 3.5;
-                Vec3d dir = entity.getPos().subtract(centerVec).normalize();
+                Vec3d dir = entity.getEntityPos().subtract(centerVec).normalize();
                 entity.setVelocity(entity.getVelocity().add(dir.x * strength, Math.max(0.3, strength * 0.5), dir.z * strength));
-                entity.velocityModified = true;
+                entity.velocityDirty = true;
             }
         }
     }
@@ -120,8 +117,6 @@ public class NukeExplosion {
             BlockPos immutable = pos.toImmutable();
             BlockState state = world.getBlockState(immutable);
             if (state.isAir()) continue;
-
-            Block block = state.getBlock();
 
             if (isTopSurfaceBlock(world, immutable, state)) {
                 double intensity = 1.0 - (dist - CRATER_RADIUS) / (r - CRATER_RADIUS);
@@ -190,16 +185,15 @@ public class NukeExplosion {
     }
 
     private static boolean isGlass(Block block) {
-        return block instanceof net.minecraft.block.AbstractGlassBlock
-                || block instanceof net.minecraft.block.StainedGlassBlock
-                || block instanceof net.minecraft.block.StainedGlassPaneBlock
+        return block instanceof net.minecraft.block.TransparentBlock
+                || block instanceof net.minecraft.block.PaneBlock
                 || block == Blocks.GLASS || block == Blocks.GLASS_PANE || block == Blocks.TINTED_GLASS;
     }
 
     private static void flashNearbyPlayers(ServerWorld world, BlockPos center) {
         Vec3d centerVec = Vec3d.ofCenter(center);
         for (ServerPlayerEntity player : world.getPlayers()) {
-            double dist = player.getPos().distanceTo(centerVec);
+            double dist = player.getEntityPos().distanceTo(centerVec);
             if (dist > FLASH_RADIUS) continue;
             float intensity = (float) Math.max(0.15, 1.0 - (dist / FLASH_RADIUS));
             ServerPlayNetworking.send(player, new NukeFlashPayload(intensity));
@@ -211,7 +205,7 @@ public class NukeExplosion {
         Box box = new Box(center).expand(INITIAL_RADIATION_RADIUS, 30, INITIAL_RADIATION_RADIUS);
         List<LivingEntity> entities = world.getEntitiesByClass(LivingEntity.class, box, e -> true);
         for (LivingEntity entity : entities) {
-            double dist = entity.getPos().distanceTo(centerVec);
+            double dist = entity.getEntityPos().distanceTo(centerVec);
             if (dist > INITIAL_RADIATION_RADIUS) continue;
             int amplifier = dist < INITIAL_RADIATION_RADIUS * 0.4 ? 3 : (dist < INITIAL_RADIATION_RADIUS * 0.7 ? 2 : 1);
             entity.addStatusEffect(new StatusEffectInstance(ModEffects.RADIATION, 20 * 90, amplifier, false, true, true));

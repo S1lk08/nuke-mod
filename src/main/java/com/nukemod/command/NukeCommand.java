@@ -20,7 +20,7 @@ public class NukeCommand {
     public static void register() {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
                 dispatcher.register(literal("nuke")
-                        .requires(source -> source.hasPermissionLevel(2))
+                        .requires(CommandManager.requirePermissionLevel(CommandManager.GAMEMASTERS_CHECK))
                         .then(literal("give")
                                 .executes(NukeCommand::giveSelf)
                                 .then(argument("targets", EntityArgumentType.players())
