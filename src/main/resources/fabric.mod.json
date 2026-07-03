@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "nukemod",
+  "version": "${version}",
+  "name": "Nuke Radio",
+  "description": "Call in a realistic nuclear strike using a portable radio. Mushroom clouds, shockwaves, radiation, fallout, and scorched earth.",
+  "authors": [
+    "You"
+  ],
+  "contact": {},
+  "license": "CC0-1.0",
+  "icon": "assets/nukemod/textures/item/nuke_radio.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.nukemod.NukeMod"
+    ],
+    "client": [
+      "com.nukemod.client.NukeModClient"
+    ]
+  },
+  "mixins": [],
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}

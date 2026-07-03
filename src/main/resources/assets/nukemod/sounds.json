@@ -1,0 +1,22 @@
+{
+  "radio_activate": {
+    "subtitle": "subtitles.nukemod.radio_activate",
+    "sounds": [ "nukemod:radio_activate" ]
+  },
+  "nuke_whistle": {
+    "subtitle": "subtitles.nukemod.nuke_whistle",
+    "sounds": [ { "name": "nukemod:nuke_whistle", "attenuation_distance": 128 } ]
+  },
+  "nuke_explosion": {
+    "subtitle": "subtitles.nukemod.nuke_explosion",
+    "sounds": [ { "name": "nukemod:nuke_explosion", "attenuation_distance": 256 } ]
+  },
+  "nuke_rumble": {
+    "subtitle": "subtitles.nukemod.nuke_rumble",
+    "sounds": [ { "name": "nukemod:nuke_rumble", "attenuation_distance": 256 } ]
+  },
+  "geiger_click": {
+    "subtitle": "subtitles.nukemod.geiger_click",
+    "sounds": [ "nukemod:geiger_click" ]
+  }
+}

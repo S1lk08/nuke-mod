@@ -1,0 +1,10 @@
+{
+  "item.nukemod.nuke_radio": "Strike Radio",
+  "itemGroup.nukemod": "Nuke Radio",
+  "subtitles.nukemod.radio_activate": "Radio crackles",
+  "subtitles.nukemod.nuke_whistle": "Bomb whistles",
+  "subtitles.nukemod.nuke_explosion": "Nuclear explosion",
+  "subtitles.nukemod.nuke_rumble": "Distant rumble",
+  "subtitles.nukemod.geiger_click": "Geiger counter clicks",
+  "effect.nukemod.radiation": "Radiation Sickness"
+}
