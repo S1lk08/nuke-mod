@@ -27,44 +27,22 @@ the code — was generated from scratch for this mod. Nothing was copied from
 the CurseForge "Super Simple Voice Radio" mod or from Hbm's Nuclear Tech Mod;
 those were only used as visual/style references for the mushroom cloud.
 
-## Important: I could not compile this for you
-
-I built this in a sandboxed environment with **no internet access**, so I
-could not run Gradle, download Fabric Loom / the Minecraft jar / Yarn
-mappings, or produce a compiled `.jar`. What you're getting is the complete,
-ready-to-build source project. You'll need to build it yourself (instructions
-below) — it should just work, but since I couldn't compile-check it, budget
-a little time for fixing any small API mismatches (see "If the build fails"
-at the bottom; Mojang/Fabric mappings shift slightly between snapshots and
-I wrote this against my best knowledge of the current 1.21.x API).
-
 ## Requirements
 
 - **JDK 21** (Minecraft 1.21.x requires Java 21)
 - An internet connection (to download Loom, Minecraft, mappings, Fabric API)
-- Gradle **8.14 or newer** (system-installed) — the project doesn't ship a
-  wrapper jar since I can't download that binary from here either. Loom
-  1.12.7 (which this project uses) needs at least 8.14; older Gradle will
-  fail.
+
+The Gradle wrapper is included, so you don't need a system-wide Gradle install.
+The project targets Minecraft 1.21.11 with Fabric Loom 1.13.3.
 
 ## Building
 
 ```bash
 cd nuke-mod
 
-# If you don't have Gradle installed: https://gradle.org/install/
-# (any recent 8.x works, e.g. 8.10+)
-
-# Generate the wrapper once you have Gradle available (recommended, keeps
-# subsequent builds using a consistent Gradle version):
-gradle wrapper --gradle-version 8.14
-
-# Then build with the wrapper:
 ./gradlew build        # macOS/Linux
 gradlew.bat build       # Windows
 ```
-
-If you'd rather skip the wrapper entirely, `gradle build` works directly too.
 
 The compiled mod will be at:
 
@@ -135,29 +113,12 @@ src/main/resources/
   assets/nukemod/lang/en_us.json
 ```
 
-## If the build fails
+## Updating Minecraft/Fabric versions
 
-This was written carefully against the 1.21.x Fabric API patterns I know,
-but I genuinely could not compile it here, so treat it as "very likely to
-work, might need a couple of small fixes":
-
-- **Version numbers in `gradle.properties`** (`yarn_mappings`, `loader_version`,
-  `fabric_version`) may need bumping — check https://fabricmc.net/develop,
-  select 1.21.11, and paste in whatever it shows you.
-- **`createSpawnPacket` in `NukeEntity.java`** and **`HudRenderCallback`'s
-  signature in `NukeModClient.java`** are the two spots most likely to have
-  a slightly different method signature between snapshots — if Gradle
-  complains there, right-click → "Go to declaration" in your IDE on the
-  parent class/interface and match the signature it expects.
-- If any single vanilla block/particle name (e.g. `WHITE_ASH`,
-  `CAMPFIRE_SIGNAL_SMOKE`) doesn't exist in your exact version, swap it for
-  a similar one — your IDE's autocomplete on `ParticleTypes.` will show you
-  what's available.
-
-None of these are structural problems — the actual game design (crater,
-scorching, cloud staging, radiation, flash, sounds, cooldown, command) is
-all there and correct; it's only ever going to be exact API method names
-that could need a nudge.
+The Minecraft, Yarn, Fabric Loader, and Fabric API versions live in
+`gradle.properties`; the Loom plugin version is in `build.gradle`. To retarget
+a different Minecraft version, grab the matching values from
+https://fabricmc.net/develop and update those two files.
 
 ## Credits / licensing
 

@@ -4,7 +4,6 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectCategory;
 import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.server.world.ServerWorld;
 
 public class RadiationEffect extends StatusEffect {
@@ -17,7 +16,7 @@ public class RadiationEffect extends StatusEffect {
     public boolean applyUpdateEffect(ServerWorld world, LivingEntity entity, int amplifier) {
         // Radiation sickness: periodic damage that scales with amplifier (exposure level)
         float damage = 1.0f + amplifier;
-        DamageSource source = entity.getDamageSources().create(DamageTypes.MAGIC);
+        DamageSource source = entity.getDamageSources().magic();
         entity.damage(world, source, damage);
 
         // occasional geiger click / particle feedback is handled client side via packets
